@@ -80,10 +80,12 @@
             <input type="text" id="pPaid" class="num-en" inputmode="numeric" required />
           </div>
         </div>
+
         <div class="field">
           <label id="lblDebt">قەرزی ماوە (IQD)</label>
           <input type="text" id="pDebt" class="num-en" readonly />
         </div>
+
         <div class="repayment-bar">
           <div>
             <div style="font-size:0.84rem;font-weight:700;" id="lblRepaymentTitle">تۆماری دانەوەی قەرزەکان</div>
@@ -91,6 +93,7 @@
           </div>
           <button type="button" class="btn btn-primary btn-sm" id="btnOpenRepayments">🕒 بینینی تۆمارەکان</button>
         </div>
+
         <div class="teeth-panel">
           <div style="font-size:0.85rem;font-weight:700;margin-bottom:6px;" id="lblTeeth">نەخشەی ٣٢ ددان (١ - ٨)</div>
           <div class="teeth-legend">
@@ -101,10 +104,12 @@
           <div class="jaw-row" id="upperJaw"></div>
           <div class="jaw-row" id="lowerJaw"></div>
         </div>
+
         <div class="field">
           <label id="lblNotes">تێبینی (ئیختیاری)</label>
           <textarea id="pNotes" rows="2"></textarea>
         </div>
+
         <div style="display:flex;gap:10px;justify-content:flex-end;">
           <button type="submit" class="btn btn-primary" id="btnSavePatient">💾 پاشەکەوتکردن</button>
         </div>
@@ -120,7 +125,9 @@
           <button type="button" class="btn btn-outline btn-sm" id="btnBackFromList">↩ سەرەکی</button>
         </div>
       </div>
-      <div class="field"><input type="search" id="searchInput" placeholder="گەڕان بەپێی ناو یان ژمارەی مۆبایل..." /></div>
+      <div class="field">
+        <input type="search" id="searchInput" placeholder="گەڕان بەپێی ناو یان ژمارەی مۆبایل..." />
+      </div>
       <div id="patientsContainer"></div>
       <div id="paginationBar" style="display:flex;justify-content:center;gap:8px;margin-top:12px;"></div>
     </section>
@@ -140,7 +147,9 @@
             <button type="button" class="btn btn-outline btn-sm" id="btnBackToFolders">📁 فۆڵدەرەکان</button>
           </div>
         </div>
-        <div class="field"><input type="search" id="archiveSearchInput" placeholder="گەڕان لە نێو نەخۆشەکانی ئەم ساڵە..." /></div>
+        <div class="field">
+          <input type="search" id="archiveSearchInput" placeholder="گەڕان لە نێو نەخۆشەکانی ئەم ساڵە..." />
+        </div>
         <div id="archivePatientsList"></div>
       </div>
     </section>
@@ -160,11 +169,26 @@
         <strong>☰</strong>
         <button type="button" class="icon-btn" id="closeDrawerBtn">✕</button>
       </div>
-      <button type="button" class="drawer-item" id="drawerLangBtn"><span id="drawerLangLabel">🌐 زمان / اللغة</span><span id="drawerLangValue">کوردی</span></button>
-      <button type="button" class="drawer-item" id="drawerThemeBtn"><span id="drawerThemeLabel">🌓 ڕووناکی / تاریکی</span><span id="drawerThemeValue">ڕووناک</span></button>
-      <button type="button" class="drawer-item" id="drawerPinBtn"><span id="drawerPinLabel">🔐 وشەی نهێنی (٦ ژمارە)</span><span>›</span></button>
-      <button type="button" class="drawer-item" id="drawerArchiveBtn"><span id="drawerArchiveLabel">📁 ئەرشیف</span><span>›</span></button>
-      <button type="button" class="drawer-item" id="drawerTrashBtn"><span id="drawerTrashLabel">🗑️ تەنەکەی خۆڵ (٢٤ کاتژمێر)</span><span id="trashBadge">0</span></button>
+      <button type="button" class="drawer-item" id="drawerLangBtn">
+        <span id="drawerLangLabel">🌐 زمان / اللغة</span>
+        <span id="drawerLangValue">کوردی</span>
+      </button>
+      <button type="button" class="drawer-item" id="drawerThemeBtn">
+        <span id="drawerThemeLabel">🌓 ڕووناکی / تاریکی</span>
+        <span id="drawerThemeValue">ڕووناک</span>
+      </button>
+      <button type="button" class="drawer-item" id="drawerPinBtn">
+        <span id="drawerPinLabel">🔐 وشەی نهێنی (٦ ژمارە)</span>
+        <span>›</span>
+      </button>
+      <button type="button" class="drawer-item" id="drawerArchiveBtn">
+        <span id="drawerArchiveLabel">📁 ئەرشیف</span>
+        <span>›</span>
+      </button>
+      <button type="button" class="drawer-item" id="drawerTrashBtn">
+        <span id="drawerTrashLabel">🗑️ تەنەکەی خۆڵ (٢٤ کاتژمێر)</span>
+        <span id="trashBadge">0</span>
+      </button>
     </aside>
   </div>
 
@@ -176,7 +200,14 @@
       </div>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>#</th><th id="thDate">بەروار</th><th id="thTime">کاتژمێر</th><th id="thAmount">بڕی پارە</th></tr></thead>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th id="thDate">بەروار</th>
+              <th id="thTime">کاتژمێر</th>
+              <th id="thAmount">بڕی پارە</th>
+            </tr>
+          </thead>
           <tbody id="repTableBody"></tbody>
         </table>
       </div>
@@ -207,4 +238,5 @@
 
   <div class="toast" id="toast"></div>
 </body>
-</html>
+        </html>
+        
