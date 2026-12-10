@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="ckb" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0284c7" />
+  <title>نۆرینگەی دکتۆر عەبدالرحمن دەلۆ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #f0f9ff;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #0284c7;
+      --primary-dark: #0369a1;
+      --border: #e2e8f0;
+      --implant: #16a34a;
+      --crown: #eab308;
+      --danger: #dc2626;
+      --shadow: 0 10px 25px -5px rgba(2, 132, 199, 0.1), 0 8px 10px -6px rgba(15, 23, 42, 0.05);
+      --radius: 16px;
+    }
+
+    body.dark {
+      --bg: #090d16;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #38bdf8;
+      --primary-dark: #0284c7;
+      --border: #283548;
+      --shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Vazirmatn', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    .app-shell {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 14px 14px 48px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 14px;
+      box-shadow: var(--shadow);
+      position: sticky;
+      top: 10px;
+      z-index: 30;
+    }
+
+    .brand-mini {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+
+    .logo-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, var(--primary), #0ea5e9);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 1.05rem;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      width: 40px;
+      height: 40px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      font-size: 1.15rem;
+      transition: 0.2s ease;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--primary);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      margin-top: 14px;
+    }
+
+    .hero {
+      text-align: center;
+      padding: 28px 16px;
+    }
+
+    .hero-logo {
+      width: 78px;
+      height: 78px;
+      margin: 0 auto 14px;
+      border-radius: 22px;
+      background: linear-gradient(135deg, var(--primary), #38bdf8);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 2.1rem;
+      box-shadow: 0 14px 28px rgba(2, 132, 199, 0.25);
+    }
+
+    .hero h1 {
+      margin: 0 0 6px;
+      font-size: 1.35rem;
+      font-weight: 800;
+    }
+
+    .hero p {
+      margin: 0 0 22px;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 11px 16px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: 0.2s ease;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-outline {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      border-radius: 9px;
+    }
+
+    .main-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    @media (max-width: 520px) {
+      .main-actions {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    @media (max-width: 640px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field {
+      margin-bottom: 12px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: var(--text);
+    }
+
+    .field input,
+    .field textarea,
+    .field select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    .field input:focus,
+    .field textarea:focus,
+    .field select:focus {
+      border-color: var(--primary);
+    }
+
+    .num-en {
+      direction: ltr;
+      text-align: left;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .repayment-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .teeth-panel {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+
+    .teeth-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 0.78rem;
+      margin-bottom: 10px;
+      align-items: center;
+    }
+
+    .dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      display: inline-block;
+      margin-inline-end: 4px;
+    }
+
+    .jaw-row {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 4px 0;
+    }
+
+    .quadrant-divider {
+      width: 2px;
+      background: var(--primary);
+      opacity: 0.5;
+      margin: 0 2px;
+    }
+
+    .tooth-btn {
+      width: 34px;
+      height: 40px;
+      border-radius: 9px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.1;
+    }
+
+    .tooth-btn.implant {
+      background: var(--implant);
+      border-color: var(--implant);
+      color: #fff;
+    }
+
+    .tooth-btn.crown {
+      background: var(--crown);
+      border-color: var(--crown);
+      color: #0f172a;
+    }
+
+    .patient-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px;
+      border-radius: 13px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      margin-bottom: 10px;
+    }
+
+    .patient-name {
+      font-weight: 700;
+      font-size: 0.9rem;
+      word-break: break-word;
+    }
+
+    .patient-meta {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      z-index: 60;
+      display: none;
+      justify-content: flex-end;
+    }
+
+    .drawer-backdrop.open {
+      display: flex;
+    }
+
+    .drawer {
+      width: min(330px, 88vw);
+      height: 100%;
+      background: var(--surface);
+      border-inline-start: 1px solid var(--border);
+      padding: 18px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .drawer-item {
+      width: 100%;
+      text-align: start;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .drawer-item:hover {
+      border-color: var(--primary);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.6);
+      z-index: 80;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      width: min(460px, 100%);
+      max-height: 88vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .lock-screen {
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .lock-screen.open {
+      display: flex;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 7px 8px;
+      text-align: center;
+    }
+
+    th {
+      background: var(--surface-2);
+      font-weight: 700;
+    }
+
+    .folder-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+      gap: 10px;
+    }
+
+    .folder-card {
+      padding: 14px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      text-align: center;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .folder-card:hover {
+      border-color: var(--primary);
+    }
+
+    .tiny-note {
+      font-size: 0.7rem;
+      color: var(--muted);
+      margin-top: 8px;
+      line-height: 1.5;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      z-index: 120;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="lock-screen" id="lockScreen">
+    <div class="modal-box" style="text-align:center;">
+      <div class="logo-badge" style="margin:0 auto 10px;width:48px;height:48px;font-size:1.3rem;">🔒</div>
+      <h2 id="lockTitle" style="margin:0 0 6px;font-size:1.1rem;"></h2>
+      <p id="lockSub" style="margin:0 0 14px;font-size:0.82rem;color:var(--muted);"></p>
+      <div class="field">
+        <input type="password" id="unlockPinInput" class="num-en" inputmode="numeric" maxlength="10" placeholder="••••••" style="text-align:center;font-size:1.2rem;letter-spacing:6px;" />
+      </div>
+      <button class="btn btn-primary" style="width:100%;" id="unlockBtn"></button>
+      <div class="tiny-note" id="lockHint"></div>
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-mini">
+        <div class="logo-badge">🦷</div>
+        <span id="topClinicName">نۆرینگەی دکتۆر عەبدالرحمن دەلۆ</span>
+      </div>
+      <button class="icon-btn" id="menuBtn" aria-label="Menu">☰</button>
+    </header>
+
+    <section id="viewHome" class="card hero">
+      <div class="hero-logo">🦷</div>
+      <h1 id="heroClinicName">نۆرینگەی دکتۆر عەبدالرحمن دەلۆ</h1>
+      <p id="heroSubtitle">سیستەمی تۆمارکردنی نەخۆش، حسابات و نەخشەی ددان</p>
+      <div class="main-actions">
+        <button class="btn btn-primary" id="btnGoAdd">➕ ناوی نەخۆشی نوێ</button>
+        <button class="btn btn-outline" id="btnGoList">📋 ناوی نەخۆشی تۆمارکراو</button>
+      </div>
+    </section>
+
+    <section id="viewForm" class="card" style="display:none;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+        <h2 id="formTitle" style="margin:0;font-size:1.05rem;"></h2>
+        <button class="btn btn-outline btn-sm" id="btnBackFromForm">↩ گەڕانەوە</button>
+      </div>
+      <form id="patientForm">
+        <input type="hidden" id="editPatientId" />
+        <div class="grid-2">
+          <div class="field">
+            <label id="lblName">ناوی سیانی / چواری نەخۆش *</label>
+            <input type="text" id="pName" required />
+          </div>
+          <div class="field">
+            <label id="lblAge">تەمەن *</label>
+            <input type="number" id="pAge" class="num-en" min="1" max="120" required />
+          </div>
+          <div class="field">
+            <label id="lblPhone">ژمارەی مۆبایل *</label>
+            <input type="text" id="pPhone" class="num-en" required />
+          </div>
+          <div class="field">
+            <label id="lblDate">بەرواری سەردان *</label>
+            <input type="date" id="pDate" class="num-en" required />
+          </div>
+          <div class="field">
+            <label id="lblTotal">کۆی گشتی (IQD) *</label>
+            <input type="text" id="pTotal" class="num-en" inputmode="numeric" required />
+          </div>
+          <div class="field">
+            <label id="lblPaid">بڕی دراو (IQD) *</label>
+            <input type="text" id="pPaid" class="num-en" inputmode="numeric" required />
+          </div>
+        </div>
+
+        <div class="field">
+          <label id="lblDebt">قەرزی ماوە (IQD)</label>
+          <input type="text" id="pDebt" class="num-en" readonly />
+        </div>
+
+        <div class="repayment-bar">
+          <div>
+            <div style="font-size:0.84rem;font-weight:700;" id="lblRepaymentTitle">تۆماری دانەوەی قەرزەکان</div>
+            <div style="font-size:0.74rem;color:var(--muted);" id="repaymentCountText">0 تۆمار</div>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" id="btnOpenRepayments">🕒 بینینی تۆمارەکان</button>
+        </div>
+
+        <div class="teeth-panel">
+          <div style="font-size:0.85rem;font-weight:700;margin-bottom:6px;" id="lblTeeth">نەخشەی ٣٢ ددان (١ - ٨)</div>
+          <div class="teeth-legend">
+            <span><i class="dot" style="background:var(--implant);"></i><span id="lblImplant">چاندنی ددان</span></span>
+            <span><i class="dot" style="background:var(--crown);"></i><span id="lblCrown">کیفی ددان</span></span>
+            <span style="color:var(--muted);font-size:0.73rem;" id="lblToothTip">کلیک: چاندن → کیف → بەتاڵ</span>
+          </div>
+          <div class="jaw-row" id="upperJaw"></div>
+          <div class="jaw-row" id="lowerJaw"></div>
+        </div>
+
+        <div class="field">
+          <label id="lblNotes">تێبینی (ئیختیاری)</label>
+          <textarea id="pNotes" rows="2"></textarea>
+        </div>
+
+        <div style="display:flex;gap:10px;justify-content:flex-end;">
+          <button type="submit" class="btn btn-primary" id="btnSavePatient">💾 پاشەکەوتکردن</button>
+        </div>
+      </form>
+    </section>
+
+    <section id="viewList" class="card" style="display:none;">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;">
+        <h2 id="listTitle" style="margin:0;font-size:1.05rem;"></h2>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn btn-outline btn-sm" id="btnExportExcel">📊 Excel</button>
+          <button class="btn btn-outline btn-sm" id="btnExportPdf">📄 PDF</button>
+          <button class="btn btn-outline btn-sm" id="btnBackFromList">↩ سەرەکی</button>
+        </div>
+      </div>
+      <div class="field">
+        <input type="search" id="searchInput" placeholder="گەڕان بەپێی ناو یان ژمارەی مۆبایل..." />
+      </div>
+      <div id="patientsContainer"></div>
+      <div id="paginationBar" style="display:flex;justify-content:center;gap:8px;margin-top:12px;"></div>
+    </section>
+
+    <section id="viewArchive" class="card" style="display:none;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+        <h2 id="archiveTitle" style="margin:0;font-size:1.05rem;"></h2>
+        <button class="btn btn-outline btn-sm" id="btnBackFromArchive">↩ سەرەکی</button>
+      </div>
+      <div id="archiveFolders" class="folder-grid"></div>
+      <div id="archiveYearView" style="display:none;margin-top:14px;">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
+          <h3 id="archiveYearHeading" style="margin:0;font-size:0.95rem;"></h3>
+          <div style="display:flex;gap:6px;">
+            <button class="btn btn-outline btn-sm" id="btnArchiveExcel">📊 Excel</button>
+            <button class="btn btn-outline btn-sm" id="btnArchivePdf">📄 PDF</button>
+            <button class="btn btn-outline btn-sm" id="btnBackToFolders">📁 فۆڵدەرەکان</button>
+          </div>
+        </div>
+        <div class="field">
+          <input type="search" id="archiveSearchInput" placeholder="گەڕان لە نێو نەخۆشەکانی ئەم ساڵە..." />
+        </div>
+        <div id="archivePatientsList"></div>
+      </div>
+    </section>
+
+    <section id="viewTrash" class="card" style="display:none;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+        <h2 id="trashTitle" style="margin:0;font-size:1.05rem;"></h2>
+        <button class="btn btn-outline btn-sm" id="btnBackFromTrash">↩ سەرەکی</button>
+      </div>
+      <div id="trashContainer"></div>
+    </section>
+  </div>
+
+  <div class="drawer-backdrop" id="drawerBackdrop">
+    <aside class="drawer" id="drawer">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+        <strong>☰</strong>
+        <button class="icon-btn" id="closeDrawerBtn">✕</button>
+      </div>
+      <button class="drawer-item" id="drawerLangBtn">
+        <span id="drawerLangLabel">🌐 زمان / اللغة</span>
+        <span id="drawerLangValue">کوردی</span>
+      </button>
+      <button class="drawer-item" id="drawerThemeBtn">
+        <span id="drawerThemeLabel">🌓 ڕووناکی / تاریکی</span>
+        <span id="drawerThemeValue">ڕووناک</span>
+      </button>
+      <button class="drawer-item" id="drawerPinBtn">
+        <span id="drawerPinLabel">🔐 وشەی نهێنی (٦ ژمارە)</span>
+        <span>›</span>
+      </button>
+      <button class="drawer-item" id="drawerArchiveBtn">
+        <span id="drawerArchiveLabel">📁 ئەرشیف</span>
+        <span>›</span>
+      </button>
+      <button class="drawer-item" id="drawerTrashBtn">
+        <span id="drawerTrashLabel">🗑️ تەنەکەی خۆڵ (٢٤ کاتژمێر)</span>
+        <span id="trashBadge">0</span>
+      </button>
+    </aside>
+  </div>
+
+  <div class="modal-backdrop" id="repaymentModal">
+    <div class="modal-box">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+        <h3 style="margin:0;font-size:0.98rem;" id="repModalTitle">تۆماری دانەوەی قەرزەکان</h3>
+        <button class="icon-btn" id="closeRepModal">✕</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th id="thDate">بەروار</th>
+              <th id="thTime">کاتژمێر</th>
+              <th id="thAmount">بڕی پارە</th>
+            </tr>
+          </thead>
+          <tbody id="repTableBody
