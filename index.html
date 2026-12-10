@@ -530,7 +530,7 @@
         <div class="logo-badge">🦷</div>
         <span id="topClinicName">نۆرینگەی دکتۆر عەبدالرحمن دەلۆ</span>
       </div>
-      <button class="icon-btn" id="menuBtn" aria-label="Menu">☰</button>
+      <button type="button" class="icon-btn" id="menuBtn" aria-label="Menu">☰</button>
     </header>
 
     <section id="viewHome" class="card hero">
@@ -538,15 +538,15 @@
       <h1 id="heroClinicName">نۆرینگەی دکتۆر عەبدالرحمن دەلۆ</h1>
       <p id="heroSubtitle">سیستەمی تۆمارکردنی نەخۆش، حسابات و نەخشەی ددان</p>
       <div class="main-actions">
-        <button class="btn btn-primary" id="btnGoAdd">➕ ناوی نەخۆشی نوێ</button>
-        <button class="btn btn-outline" id="btnGoList">📋 ناوی نەخۆشی تۆمارکراو</button>
+        <button type="button" class="btn btn-primary" id="btnGoAdd">➕ ناوی نەخۆشی نوێ</button>
+        <button type="button" class="btn btn-outline" id="btnGoList">📋 ناوی نەخۆشی تۆمارکراو</button>
       </div>
     </section>
 
     <section id="viewForm" class="card" style="display:none;">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
         <h2 id="formTitle" style="margin:0;font-size:1.05rem;"></h2>
-        <button class="btn btn-outline btn-sm" id="btnBackFromForm">↩ گەڕانەوە</button>
+        <button type="button" class="btn btn-outline btn-sm" id="btnBackFromForm">↩ گەڕانەوە</button>
       </div>
       <form id="patientForm">
         <input type="hidden" id="editPatientId" />
@@ -585,7 +585,7 @@
         <div class="repayment-bar">
           <div>
             <div style="font-size:0.84rem;font-weight:700;" id="lblRepaymentTitle">تۆماری دانەوەی قەرزەکان</div>
-            <div style="font-size:0.74rem;color:var(--muted);" id="repaymentCountText">0 تۆمار</div>
+            <div style="font-size:0.74rem;color:var(--muted);" id="repaymentCountText">0</div>
           </div>
           <button type="button" class="btn btn-primary btn-sm" id="btnOpenRepayments">🕒 بینینی تۆمارەکان</button>
         </div>
@@ -616,9 +616,9 @@
       <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;">
         <h2 id="listTitle" style="margin:0;font-size:1.05rem;"></h2>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
-          <button class="btn btn-outline btn-sm" id="btnExportExcel">📊 Excel</button>
-          <button class="btn btn-outline btn-sm" id="btnExportPdf">📄 PDF</button>
-          <button class="btn btn-outline btn-sm" id="btnBackFromList">↩ سەرەکی</button>
+          <button type="button" class="btn btn-outline btn-sm" id="btnExportExcel">📊 Excel</button>
+          <button type="button" class="btn btn-outline btn-sm" id="btnExportPdf">📄 PDF</button>
+          <button type="button" class="btn btn-outline btn-sm" id="btnBackFromList">↩ سەرەکی</button>
         </div>
       </div>
       <div class="field">
@@ -631,16 +631,16 @@
     <section id="viewArchive" class="card" style="display:none;">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
         <h2 id="archiveTitle" style="margin:0;font-size:1.05rem;"></h2>
-        <button class="btn btn-outline btn-sm" id="btnBackFromArchive">↩ سەرەکی</button>
+        <button type="button" class="btn btn-outline btn-sm" id="btnBackFromArchive">↩ سەرەکی</button>
       </div>
       <div id="archiveFolders" class="folder-grid"></div>
       <div id="archiveYearView" style="display:none;margin-top:14px;">
         <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
           <h3 id="archiveYearHeading" style="margin:0;font-size:0.95rem;"></h3>
           <div style="display:flex;gap:6px;">
-            <button class="btn btn-outline btn-sm" id="btnArchiveExcel">📊 Excel</button>
-            <button class="btn btn-outline btn-sm" id="btnArchivePdf">📄 PDF</button>
-            <button class="btn btn-outline btn-sm" id="btnBackToFolders">📁 فۆڵدەرەکان</button>
+            <button type="button" class="btn btn-outline btn-sm" id="btnArchiveExcel">📊 Excel</button>
+            <button type="button" class="btn btn-outline btn-sm" id="btnArchivePdf">📄 PDF</button>
+            <button type="button" class="btn btn-outline btn-sm" id="btnBackToFolders">📁 فۆڵدەرەکان</button>
           </div>
         </div>
         <div class="field">
@@ -653,7 +653,7 @@
     <section id="viewTrash" class="card" style="display:none;">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
         <h2 id="trashTitle" style="margin:0;font-size:1.05rem;"></h2>
-        <button class="btn btn-outline btn-sm" id="btnBackFromTrash">↩ سەرەکی</button>
+        <button type="button" class="btn btn-outline btn-sm" id="btnBackFromTrash">↩ سەرەکی</button>
       </div>
       <div id="trashContainer"></div>
     </section>
@@ -663,25 +663,25 @@
     <aside class="drawer" id="drawer">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
         <strong>☰</strong>
-        <button class="icon-btn" id="closeDrawerBtn">✕</button>
+        <button type="button" class="icon-btn" id="closeDrawerBtn">✕</button>
       </div>
-      <button class="drawer-item" id="drawerLangBtn">
+      <button type="button" class="drawer-item" id="drawerLangBtn">
         <span id="drawerLangLabel">🌐 زمان / اللغة</span>
         <span id="drawerLangValue">کوردی</span>
       </button>
-      <button class="drawer-item" id="drawerThemeBtn">
+      <button type="button" class="drawer-item" id="drawerThemeBtn">
         <span id="drawerThemeLabel">🌓 ڕووناکی / تاریکی</span>
         <span id="drawerThemeValue">ڕووناک</span>
       </button>
-      <button class="drawer-item" id="drawerPinBtn">
+      <button type="button" class="drawer-item" id="drawerPinBtn">
         <span id="drawerPinLabel">🔐 وشەی نهێنی (٦ ژمارە)</span>
         <span>›</span>
       </button>
-      <button class="drawer-item" id="drawerArchiveBtn">
+      <button type="button" class="drawer-item" id="drawerArchiveBtn">
         <span id="drawerArchiveLabel">📁 ئەرشیف</span>
         <span>›</span>
       </button>
-      <button class="drawer-item" id="drawerTrashBtn">
+      <button type="button" class="drawer-item" id="drawerTrashBtn">
         <span id="drawerTrashLabel">🗑️ تەنەکەی خۆڵ (٢٤ کاتژمێر)</span>
         <span id="trashBadge">0</span>
       </button>
@@ -692,16 +692,8 @@
     <div class="modal-box">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
         <h3 style="margin:0;font-size:0.98rem;" id="repModalTitle">تۆماری دانەوەی قەرزەکان</h3>
-        <button class="icon-btn" id="closeRepModal">✕</button>
+        <button type="button" class="icon-btn" id="closeRepModal">✕</button>
       </div>
       <div class="table-wrap">
         <table>
-          <thead>
-            <tr>
-              <th>#</th>
-              <th id="thDate">بەروار</th>
-              <th id="thTime">کاتژمێر</th>
-              <th id="thAmount">بڕی پارە</th>
-            </tr>
-          </thead>
-          <tbody id="repTableBody
+ 
