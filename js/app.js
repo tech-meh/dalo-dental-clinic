@@ -501,4 +501,318 @@ document.addEventListener('DOMContentLoaded', () => {
     const expired = state.trash.filter(item => now - (item.deletedAt || 0) >= TRASH_TTL_MS);
     if (!expired.length) return;
     state.trash = state.trash.filter(item => now - (item.deletedAt || 0) < TRASH_TTL_MS);
-    for (const item
+    for (const item of expired) await deleteFromStore(STORE_TRASH, item.id);
+  }
+
+  function renderTrash() {
+    const container = document.getElementById('trashContainer');
+    container.innerHTML = '';
+    if (!state.trash.length) {
+      container.innerHTML = `<p style="text-align:center;color:var(--muted);padding:18px;">${state.lang === 'ar' ? 'السلة فارغة' : 'تەنەکەی خۆڵ بەتاڵە'}</p>`;
+      return;
+    }
+    const now = Date.now();
+    state.trash.forEach(item => {
+      const remMs = Math.max(0, TRASH_TTL_MS - (now - (item.deletedAt || now)));
+      const remHours = Math.ceil(remMs / (60 * 60 * 1000));
+      const div = document.createElement('div');
+      div.className = 'patient-item';
+      div.innerHTML = `<div><div class="patient-name">${escapeHtml(item.name)}</div><div class="patient-meta num-en">${remHours}h</div></div><div style="display:flex;gap:6px;"><button type="button" class="btn btn-primary btn-sm" data-restore="${item.id}">♻️</button><button type="button" class="btn btn-danger btn-sm" data-perm-del="${item.id}">✕</button></div>`;
+      div.querySelector('[data-restore]').onclick = async () => {
+        const idx = state.trash.findIndex(x => x.id === item.id);
+        if (idx === -1) return;
+        const [restored] = state.trash.splice(idx, 1);
+        delete restored.deletedAt;
+        state.patients.unshift(restored);
+        await deleteFromStore(STORE_TRASH, item.id);
+        await putEncrypted(STORE_PATIENTS, restored);
+        document.getElementById('trashBadge').textContent = state.trash.length;
+        renderTrash();
+        showToast(state.lang === 'ar' ? 'تم الاسترجاع' : 'گەڕێندرایەوە');
+      };
+      div.querySelector('[data-perm-del]').onclick = () => {
+        confirmDialog(I18N[state.lang].confirmDelete, async () => {
+          state.trash = state.trash.filter(x => x.id !== item.id);
+          await deleteFromStore(STORE_TRASH, item.id);
+          document.getElementById('trashBadge').textContent = state.trash.length;
+          renderTrash();
+        });
+      };
+      container.appendChild(div);
+    });
+  }
+
+  function renderArchiveYearPatients(year) {
+    const map = getArchivedYearsMap();
+    const q = normalizeSearchText(document.getElementById('archiveSearchInput').value);
+    const list = (map[year] || []).filter(p => !q || normalizeSearchText(p.name).includes(q) || toEnglishDigits(p.phone).includes(toEnglishDigits(q)));
+    const box = document.getElementById('archivePatientsList');
+    box.innerHTML = '';
+    list.forEach(p => {
+      const div = document.createElement('div');
+      div.className = 'patient-item';
+      div.innerHTML = `<div><div class="patient-name">${escapeHtml(p.name)}</div><div class="patient-meta num-en">${escapeHtml(p.phone)} • ${escapeHtml(p.date)} • ${formatMoney(p.debt)} IQD</div></div><div style="display:flex;gap:6px;"><button type="button" class="btn btn-outline btn-sm" data-arc-edit="${p.id}">✏️</button><button type="button" class="btn btn-danger btn-sm" data-arc-del="${p.id}">🗑️</button></div>`;
+      div.querySelector('[data-arc-edit]').onclick = () => {
+        const found = state.patients.find(x => x.id === p.id);
+        if (found) openAddForm(found);
+      };
+      div.querySelector('[data-arc-del]').onclick = () => {
+        confirmDialog(I18N[state.lang].confirmDelete, async () => {
+          const idx = state.patients.findIndex(x => x.id === p.id);
+          if (idx > -1) {
+            const [item] = state.patients.splice(idx, 1);
+            item.deletedAt = Date.now();
+            state.trash.unshift(item);
+            await deleteFromStore(STORE_PATIENTS, p.id);
+            await putEncrypted(STORE_TRASH, item);
+            document.getElementById('trashBadge').textContent = state.trash.length;
+            renderArchiveYearPatients(year);
+          }
+        });
+      };
+      box.appendChild(div);
+    });
+  }
+
+  function renderArchiveFolders() {
+    document.getElementById('archiveYearView').style.display = 'none';
+    const grid = document.getElementById('archiveFolders');
+    grid.style.display = 'grid';
+    grid.innerHTML = '';
+    const map = getArchivedYearsMap();
+    const years = Object.keys(map).sort((a, b) => b - a);
+    if (!years.length) {
+      grid.innerHTML = `<p style="color:var(--muted);">${state.lang === 'ar' ? 'لا توجد سنوات مؤرشفة بعد' : 'هیچ ساڵێکی ئەرشیفکراو نییە'}</p>`;
+      return;
+    }
+    years.forEach(y => {
+      const card = document.createElement('div');
+      card.className = 'folder-card';
+      card.innerHTML = `<div style="font-size:1.5rem;">📁</div><div class="num-en">${y}</div><div style="font-size:0.75rem;color:var(--muted);">${map[y].length}</div>`;
+      card.onclick = () => {
+        state.selectedArchiveYear = y;
+        grid.style.display = 'none';
+        document.getElementById('archiveYearView').style.display = 'block';
+        document.getElementById('archiveYearHeading').textContent = `📁 ${y}`;
+        document.getElementById('archiveSearchInput').value = '';
+        renderArchiveYearPatients(y);
+      };
+      grid.appendChild(card);
+    });
+  }
+
+  function exportExcel(rows, filename) {
+    if (!window.XLSX) return showToast('Excel');
+    const data = rows.map((p, i) => ({
+      '#': i + 1,
+      'Name': p.name,
+      'Age': p.age,
+      'Phone': p.phone,
+      'Date': p.date,
+      'Total': p.total,
+      'Paid': p.paid,
+      'Debt': p.debt,
+      'Teeth': Object.entries(p.teethMap || {}).map(([k, v]) => `${k}:${v}`).join(', '),
+      'Notes': p.notes || ''
+    }));
+    const ws = XLSX.utils.json_to_sheet(data);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Patients');
+    XLSX.writeFile(wb, filename);
+  }
+
+  async function exportPdf(rows, filename) {
+    if (!window.html2canvas || !window.jspdf) return showToast('PDF');
+    const wrapper = document.createElement('div');
+    wrapper.style.cssText = 'position:fixed;left:-9999px;top:0;width:794px;background:#fff;color:#000;padding:24px;direction:rtl;font-family:Vazirmatn,sans-serif;';
+    wrapper.innerHTML = `<h2 style="margin:0 0 12px;font-size:18px;">${escapeHtml(I18N[state.lang].clinicName)}</h2><table><thead><tr><th>#</th><th>Name</th><th>Phone</th><th>Date</th><th>Total</th><th>Paid</th><th>Debt</th></tr></thead><tbody>${rows.map((p, i) => `<tr><td>${i + 1}</td><td>${escapeHtml(p.name)}</td><td>${escapeHtml(p.phone)}</td><td>${escapeHtml(p.date)}</td><td>${formatMoney(p.total)}</td><td>${formatMoney(p.paid)}</td><td>${formatMoney(p.debt)}</td></tr>`).join('')}</tbody></table>`;
+    document.body.appendChild(wrapper);
+    const canvas = await html2canvas(wrapper, { scale: 2 });
+    document.body.removeChild(wrapper);
+    const imgData = canvas.toDataURL('image/png');
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF('p', 'pt', 'a4');
+    const w = pdf.internal.pageSize.getWidth();
+    const h = (canvas.height * w) / canvas.width;
+    pdf.addImage(imgData, 'PNG', 0, 0, w, h);
+    pdf.save(filename);
+  }
+
+  function openPinModal() {
+    const t = I18N[state.lang];
+    const box = document.getElementById('pinFormFields');
+    document.getElementById('savePinBtn').textContent = t.savePin;
+    document.getElementById('pinModalNote').textContent = t.lockHint;
+    box.innerHTML = !state.pinHash
+      ? `<div class="field"><label>${t.setPin1}</label><input type="password" id="pinNew1" class="num-en" inputmode="numeric" maxlength="6" /></div><div class="field"><label>${t.setPin2}</label><input type="password" id="pinNew2" class="num-en" inputmode="numeric" maxlength="6" /></div>`
+      : `<div class="field"><label>${t.oldPin}</label><input type="password" id="pinOld" class="num-en" inputmode="numeric" maxlength="10" /></div><div class="field"><label>${t.newPin1}</label><input type="password" id="pinNew1" class="num-en" inputmode="numeric" maxlength="6" /></div><div class="field"><label>${t.newPin2}</label><input type="password" id="pinNew2" class="num-en" inputmode="numeric" maxlength="6" /></div>`;
+    document.getElementById('pinModal').classList.add('open');
+  }
+
+  document.getElementById('savePinBtn').onclick = async () => {
+    const t = I18N[state.lang];
+    const p1 = toEnglishDigits(document.getElementById('pinNew1').value || '');
+    const p2 = toEnglishDigits(document.getElementById('pinNew2').value || '');
+    if (!/^\d{6}$/.test(p1)) return showToast(t.pin6Err);
+    if (p1 !== p2) return showToast(t.pinMismatch);
+    if (state.pinHash) {
+      const oldVal = toEnglishDigits(document.getElementById('pinOld').value || '');
+      const oldHash = await sha256Hex(oldVal);
+      if (oldHash !== state.pinHash && !(state.emergencyUsed && oldVal === EMERGENCY_PIN)) return showToast(t.oldPinErr);
+    }
+    const newHash = await sha256Hex(p1);
+    state.pinHash = newHash;
+    state.emergencyUsed = false;
+    await metaSet('pin_hash', newHash);
+    document.getElementById('pinModal').classList.remove('open');
+    showToast('✓');
+  };
+
+  document.getElementById('unlockBtn').onclick = async () => {
+    const val = toEnglishDigits(document.getElementById('unlockPinInput').value || '');
+    if (val === EMERGENCY_PIN) {
+      state.unlocked = true;
+      state.emergencyUsed = true;
+      document.getElementById('lockScreen').classList.remove('open');
+      openPinModal();
+      return;
+    }
+    if (await sha256Hex(val) === state.pinHash) {
+      state.unlocked = true;
+      document.getElementById('lockScreen').classList.remove('open');
+    } else showToast(I18N[state.lang].oldPinErr);
+  };
+
+  document.getElementById('pTotal').addEventListener('input', e => {
+    const n = parseNum(e.target.value);
+    e.target.value = e.target.value ? formatMoney(n) : '';
+    recalcDebt();
+  });
+
+  document.getElementById('pPaid').addEventListener('input', e => {
+    const n = parseNum(e.target.value);
+    e.target.value = e.target.value ? formatMoney(n) : '';
+    recalcDebt();
+  });
+
+  document.getElementById('btnOpenRepayments').onclick = () => {
+    const tbody = document.getElementById('repTableBody');
+    tbody.innerHTML = '';
+    state.repayments.forEach((r, i) => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td class="num-en">${i + 1}</td><td class="num-en">${escapeHtml(r.date)}</td><td class="num-en">${escapeHtml(r.time)}</td><td class="num-en">+ ${formatMoney(r.amount)}</td>`;
+      tbody.appendChild(tr);
+    });
+    document.getElementById('repaymentModal').classList.add('open');
+  };
+
+  document.getElementById('closeRepModal').onclick = () => document.getElementById('repaymentModal').classList.remove('open');
+  document.getElementById('closePinModal').onclick = () => document.getElementById('pinModal').classList.remove('open');
+
+  document.getElementById('patientForm').onsubmit = async e => {
+    e.preventDefault();
+    const editId = document.getElementById('editPatientId').value;
+    const existing = editId ? state.patients.find(x => x.id === editId) : null;
+    const total = parseNum(document.getElementById('pTotal').value);
+    const paid = parseNum(document.getElementById('pPaid').value);
+    const debt = Math.max(0, total - paid);
+    const repayments = [...state.repayments];
+    const now = new Date();
+    const stampDate = now.toISOString().slice(0, 10);
+    const stampTime = now.toTimeString().slice(0, 5);
+    if (existing) {
+      const diff = paid - Number(existing.paid || 0);
+      if (diff > 0) repayments.push({ date: stampDate, time: stampTime, amount: diff });
+    } else if (paid > 0) {
+      repayments.push({ date: stampDate, time: stampTime, amount: paid });
+    }
+
+    const record = {
+      id: editId || ('pt_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7)),
+      name: document.getElementById('pName').value.trim(),
+      age: parseNum(document.getElementById('pAge').value),
+      phone: toEnglishDigits(document.getElementById('pPhone').value.trim()),
+      date: document.getElementById('pDate').value,
+      total,
+      paid,
+      debt,
+      teethMap: { ...state.teethMap },
+      repayments,
+      notes: document.getElementById('pNotes').value.trim()
+    };
+    await putEncrypted(STORE_PATIENTS, record);
+    state.patients = existing ? state.patients.map(x => x.id === record.id ? record : x) : [record, ...state.patients];
+    showToast('✓');
+    showView('viewList');
+    renderPatientsList();
+  };
+
+  const drawerBackdrop = document.getElementById('drawerBackdrop');
+  document.getElementById('menuBtn').onclick = () => drawerBackdrop.classList.add('open');
+  document.getElementById('closeDrawerBtn').onclick = () => drawerBackdrop.classList.remove('open');
+  drawerBackdrop.onclick = e => {
+    if (e.target === drawerBackdrop) drawerBackdrop.classList.remove('open');
+  };
+  document.getElementById('drawerLangBtn').onclick = async () => {
+    state.lang = state.lang === 'ckb' ? 'ar' : 'ckb';
+    await metaSet('lang', state.lang);
+    applyLanguageAndTheme();
+  };
+  document.getElementById('drawerThemeBtn').onclick = async () => {
+    state.dark = !state.dark;
+    await metaSet('dark', state.dark);
+    applyLanguageAndTheme();
+  };
+  document.getElementById('drawerPinBtn').onclick = () => {
+    drawerBackdrop.classList.remove('open');
+    openPinModal();
+  };
+  document.getElementById('drawerArchiveBtn').onclick = () => {
+    drawerBackdrop.classList.remove('open');
+    showView('viewArchive');
+    renderArchiveFolders();
+  };
+  document.getElementById('drawerTrashBtn').onclick = async () => {
+    drawerBackdrop.classList.remove('open');
+    await cleanupExpiredTrash();
+    showView('viewTrash');
+    renderTrash();
+  };
+
+  document.getElementById('btnGoAdd').onclick = () => openAddForm();
+  document.getElementById('btnGoList').onclick = () => {
+    showView('viewList');
+    renderPatientsList();
+  };
+  ['btnBackFromForm', 'btnBackFromList', 'btnBackFromArchive', 'btnBackFromTrash'].forEach(id => {
+    document.getElementById(id).onclick = () => showView('viewHome');
+  });
+  document.getElementById('btnBackToFolders').onclick = () => renderArchiveFolders();
+  document.getElementById('searchInput').oninput = () => {
+    state.currentPage = 1;
+    renderPatientsList();
+  };
+  document.getElementById('archiveSearchInput').oninput = () => renderArchiveYearPatients(state.selectedArchiveYear);
+  document.getElementById('btnExportExcel').onclick = () => exportExcel(getCurrentYearPatients(), 'patients.xlsx');
+  document.getElementById('btnExportPdf').onclick = () => exportPdf(getCurrentYearPatients(), 'patients.pdf');
+  document.getElementById('btnArchiveExcel').onclick = () => exportExcel(getArchivedYearsMap()[state.selectedArchiveYear] || [], `archive_${state.selectedArchiveYear}.xlsx`);
+  document.getElementById('btnArchivePdf').onclick = () => exportPdf(getArchivedYearsMap()[state.selectedArchiveYear] || [], `archive_${state.selectedArchiveYear}.pdf`);
+
+  (async function init() {
+    applyLanguageAndTheme();
+    try {
+      db = await openDB();
+      await ensureCryptoKey();
+      state.lang = (await metaGet('lang')) || 'ckb';
+      state.dark = Boolean(await metaGet('dark'));
+      state.pinHash = await metaGet('pin_hash');
+      state.patients = await loadAllStore(STORE_PATIENTS);
+      state.trash = await loadAllStore(STORE_TRASH);
+      await cleanupExpiredTrash();
+      applyLanguageAndTheme();
+      if (state.pinHash && !state.unlocked) document.getElementById('lockScreen').classList.add('open');
+    } catch (err) {
+      console.error(err);
+    }
+  })();
+});
