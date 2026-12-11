@@ -182,6 +182,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function showToast(msg) {
     const t = document.getElementById('toast');
+    if (!t) return;
     t.textContent = msg;
     t.style.display = 'block';
     clearTimeout(window._toastTimer);
@@ -241,6 +242,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function openDB() {
     return new Promise((resolve, reject) => {
+      if (!window.indexedDB) return reject(new Error('IndexedDB unavailable'));
       const req = indexedDB.open(DB_NAME, 1);
       req.onupgradeneeded = e => {
         const d = e.target.result;
@@ -256,19 +258,28 @@ document.addEventListener('DOMContentLoaded', () => {
   function metaGet(key) {
     return new Promise(resolve => {
       if (!db) return resolve(null);
-      const tx = db.transaction(STORE_META, 'readonly');
-      const req = tx.objectStore(STORE_META).get(key);
-      req.onsuccess = () => resolve(req.result ? req.result.value : null);
-      req.onerror = () => resolve(null);
+      try {
+        const tx = db.transaction(STORE_META, 'readonly');
+        const req = tx.objectStore(STORE_META).get(key);
+        req.onsuccess = () => resolve(req.result ? req.result.value : null);
+        req.onerror = () => resolve(null);
+      } catch (_) {
+        resolve(null);
+      }
     });
   }
 
   function metaSet(key, value) {
     return new Promise(resolve => {
       if (!db) return resolve();
-      const tx = db.transaction(STORE_META, 'readwrite');
-      tx.objectStore(STORE_META).put({ key, value });
-      tx.oncomplete = () => resolve();
+      try {
+        const tx = db.transaction(STORE_META, 'readwrite');
+        tx.objectStore(STORE_META).put({ key, value });
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => resolve();
+      } catch (_) {
+        resolve();
+      }
     });
   }
 
@@ -287,12 +298,16 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   async function encryptObj(obj) {
-    const key = await ensureCryptoKey();
-    if (!key) return { plainFallback: obj };
-    const iv = crypto.getRandomValues(new Uint8Array(12));
-    const encoded = new TextEncoder().encode(JSON.stringify(obj));
-    const cipher = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, encoded);
-    return { iv: Array.from(iv), data: Array.from(new Uint8Array(cipher)) };
+    try {
+      const key = await ensureCryptoKey();
+      if (!key) return { plainFallback: obj };
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const encoded = new TextEncoder().encode(JSON.stringify(obj));
+      const cipher = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, encoded);
+      return { iv: Array.from(iv), data: Array.from(new Uint8Array(cipher)) };
+    } catch (_) {
+      return { plainFallback: obj };
+    }
   }
 
   async function decryptObj(payload) {
@@ -308,20 +323,24 @@ document.addEventListener('DOMContentLoaded', () => {
   async function loadAllStore(storeName) {
     return new Promise(resolve => {
       if (!db) return resolve([]);
-      const tx = db.transaction(storeName, 'readonly');
-      const req = tx.objectStore(storeName).getAll();
-      req.onsuccess = async () => {
-        const rows = req.result || [];
-        const out = [];
-        for (const row of rows) {
-          try {
-            const item = await decryptObj(row.payload);
-            if (item) out.push(item);
-          } catch (_) {}
-        }
-        resolve(out);
-      };
-      req.onerror = () => resolve([]);
+      try {
+        const tx = db.transaction(storeName, 'readonly');
+        const req = tx.objectStore(storeName).getAll();
+        req.onsuccess = async () => {
+          const rows = req.result || [];
+          const out = [];
+          for (const row of rows) {
+            try {
+              const item = await decryptObj(row.payload);
+              if (item) out.push(item);
+            } catch (_) {}
+          }
+          resolve(out);
+        };
+        req.onerror = () => resolve([]);
+      } catch (_) {
+        resolve([]);
+      }
     });
   }
 
@@ -329,18 +348,28 @@ document.addEventListener('DOMContentLoaded', () => {
     const payload = await encryptObj(item);
     return new Promise(resolve => {
       if (!db) return resolve();
-      const tx = db.transaction(storeName, 'readwrite');
-      tx.objectStore(storeName).put({ id: item.id, payload });
-      tx.oncomplete = () => resolve();
+      try {
+        const tx = db.transaction(storeName, 'readwrite');
+        tx.objectStore(storeName).put({ id: item.id, payload });
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => resolve();
+      } catch (_) {
+        resolve();
+      }
     });
   }
 
   async function deleteFromStore(storeName, id) {
     return new Promise(resolve => {
       if (!db) return resolve();
-      const tx = db.transaction(storeName, 'readwrite');
-      tx.objectStore(storeName).delete(id);
-      tx.oncomplete = () => resolve();
+      try {
+        const tx = db.transaction(storeName, 'readwrite');
+        tx.objectStore(storeName).delete(id);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => resolve();
+      } catch (_) {
+        resolve();
+      }
     });
   }
 
@@ -469,24 +498,4 @@ document.addEventListener('DOMContentLoaded', () => {
         btn.title = (TOOTH_LABELS[code] && TOOTH_LABELS[code][state.lang]) || code;
         btn.onclick = () => {
           const cur = state.teethMap[code] || 'none';
-          const next = cur === 'none' ? 'implant' : cur === 'implant' ? 'crown' : 'none';
-          if (next === 'none') delete state.teethMap[code];
-          else state.teethMap[code] = next;
-          renderTeethMap();
-        };
-        el.appendChild(btn);
-      });
-    }
-    buildJaw('upperJaw', upperOrder);
-    buildJaw('lowerJaw', lowerOrder);
-    renderTeethSummary();
-  }
-
-  function recalcDebt() {
-    const total = parseNum(document.getElementById('pTotal').value);
-    const paid = parseNum(document.getElementById('pPaid').value);
-    document.getElementById('pDebt').value = formatMoney(Math.max(0, total - paid));
-  }
-
-  function openAddForm(patient = null) {
-    document.getElementById('editPatientId').value = patie
+          const next = cur === 'none' ? 'implant' : cur === 'implant' ? 'crown' : 'n
