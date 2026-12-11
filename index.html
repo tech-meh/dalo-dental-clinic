@@ -25,6 +25,7 @@
     .hero h1 { margin:0 0 6px; font-size:1.4rem; font-weight:800; }
     .hero p { margin:0 0 22px; color:var(--muted); font-size:0.9rem; }
     .btn { border:none; border-radius:12px; padding:11px 16px; font-size:0.9rem; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:7px; }
+    .btn:active { transform:scale(0.98); }
     .btn-primary { background:linear-gradient(135deg,var(--primary),var(--primary-dark)); color:#fff; }
     .btn-outline { background:var(--surface-2); color:var(--text); border:1px solid var(--border); }
     .btn-success { background:linear-gradient(135deg,#16a34a,#059669); color:#fff; }
@@ -78,7 +79,7 @@
     .toast { position:fixed; bottom:18px; left:50%; transform:translateX(-50%); background:#0f172a; color:#fff; padding:9px 16px; border-radius:999px; font-size:0.82rem; font-weight:600; z-index:120; display:none; }
   </style>
 </head>
-  <body>
+<body>
   <div class="lock-screen" id="lockScreen">
     <div class="modal-box" style="text-align:center;">
       <div class="logo-badge" style="margin:0 auto 10px;width:52px;height:52px;font-size:1.35rem;">🔒</div>
@@ -200,4 +201,33 @@
       function renderArchiveFolders(){$('archiveYearView').style.display='none';const g=$('archiveFolders');g.style.display='grid';g.innerHTML='';const map=archiveMap(),years=Object.keys(map).sort((a,b)=>b-a);if(!years.length){g.innerHTML=`<p style="color:var(--muted);">${I18N[state.lang].emptyArchive}</p>`;return;}years.forEach(y=>{const card=document.createElement('div');card.className='folder-card';card.innerHTML=`<div style="font-size:1.5rem;">📁</div><div class="num-en">${y}</div><div style="font-size:0.75rem;color:var(--muted);">${map[y].length}</div>`;card.onclick=()=>{state.selectedArchiveYear=y;g.style.display='none';$('archiveYearView').style.display='block';$('archiveYearHeading').textContent=`📁 ${y}`;$('archiveSearchInput').value='';renderArchiveYear(y);};g.appendChild(card);});}
       function exportExcel(rows,fn){if(!window.XLSX)return showToast('Excel');const ws=XLSX.utils.json_to_sheet(rows.map((p,i)=>({'#':i+1,Name:p.name,Age:p.age,Phone:p.phone,Date:p.date,Total:p.total,Paid:p.paid,Debt:p.debt,Teeth:Object.entries(p.teethMap||{}).map(([k,v])=>`${k}:${v}`).join(', '),Notes:p.notes||''})));const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Patients');XLSX.writeFile(wb,fn);}
       async function exportPdf(rows,fn){if(!window.html2canvas||!window.jspdf)return showToast('PDF');const wrap=document.createElement('div');wrap.style.cssText='position:fixed;left:-9999px;top:0;width:794px;background:#fff;color:#000;padding:24px;direction:rtl;font-family:Vazirmatn,sans-serif;';wrap.innerHTML=`<h2 style="margin:0 0 12px;font-size:18px;">${esc(I18N[state.lang].clinicName)}</h2><table><thead><tr><th>#</th><th>Name</th><th>Phone</th><th>Date</th><th>Total</th><th>Paid</th><th>Debt</th></tr></thead><tbody>${rows.map((p,i)=>`<tr><td>${i+1}</td><td>${esc(p.name)}</td><td>${esc(p.phone)}</td><td>${esc(p.date)}</td><td>${fmtMoney(p.total)}</td><td>${fmtMoney(p.paid)}</td><td>${fmtMoney(p.debt)}</td></tr>`).join('')}</tbody></table>`;document.body.appendChild(wrap);const canvas=await html2canvas(wrap,{scale:2});document.body.removeChild(wrap);const{jsPDF}=window.jspdf,pdf=new jsPDF('p','pt','a4'),w=pdf.internal.pageSize.getWidth();pdf.addImage(canvas.toDataURL('image/png'),'PNG',0,0,w,(canvas.height*w)/canvas.width);pdf.save(fn);}
-      function openPinModal(){const t=I18N[state.lang];$('savePinBtn').textContent=t.savePin;$('pinModalNote').textContent=t.lockHint;$('pinFormFields').innerHTML=(!state.pinHash?'':`<div class="field"><label>${
+      function openPinModal(){const t=I18N[state.lang];$('savePinBtn').textContent=t.savePin;$('pinModalNote').textContent=t.lockHint;$('pinFormFields').innerHTML=(!state.pinHash?'':`<div class="field"><label>${` + `<div class="field"><label>${t.pinHash?t.newPin1:t.setPin1}</label><input type="password" id="pinNew1" class="num-en" inputmode="numeric" maxlength="6" /></div><div class="field"><label>${t.pinHash?t.newPin2:t.setPin2}</label><input type="password" id="pinNew2" class="num-en" inputmode="numeric" maxlength="6" /></div>`;$('pinModal').classList.add('open');}
+      $('savePinBtn').onclick=async()=>{const t=I18N[state.lang],p1=toEn($('pinNew1').value),p2=toEn($('pinNew2').value);if(!/^\d{6}$/.test(p1))return showToast(t.pin6Err);if(p1!==p2)return showToast(t.pinMismatch);if(state.pinHash){const oldV=toEn($('pinOld').value);if(await sha256(oldV)!==state.pinHash&&!(state.emergencyUsed&&oldV===EMERGENCY_PIN))return showToast(t.oldPinErr);}state.pinHash=await sha256(p1);state.emergencyUsed=false;await metaSet('pin_hash',state.pinHash);$('pinModal').classList.remove('open');showToast('✓');};
+      $('unlockBtn').onclick=async()=>{const v=toEn($('unlockPinInput').value);if(v===EMERGENCY_PIN){state.unlocked=true;state.emergencyUsed=true;$('lockScreen').classList.remove('open');openPinModal();return;}if(await sha256(v)===state.pinHash){state.unlocked=true;$('lockScreen').classList.remove('open');}else showToast(I18N[state.lang].oldPinErr);};
+      ['pTotal','pPaid'].forEach(id=>$(id).addEventListener('input',e=>{const n=parseNum(e.target.value);e.target.value=e.target.value?fmtMoney(n):'';recalcDebt();}));
+      $('btnOpenRepayments').onclick=()=>{$('repTableBody').innerHTML=state.repayments.map((r,i)=>`<tr><td class="num-en">${i+1}</td><td class="num-en">${esc(r.date)}</td><td class="num-en">${esc(r.time)}</td><td class="num-en">+ ${fmtMoney(r.amount)}</td></tr>`).join('');$('repaymentModal').classList.add('open');};
+      $('closeRepModal').onclick=()=>$('repaymentModal').classList.remove('open');
+      $('closePinModal').onclick=()=>$('pinModal').classList.remove('open');
+      $('patientForm').onsubmit=async e=>{e.preventDefault();const editId=$('editPatientId').value,ex=editId?state.patients.find(x=>x.id===editId):null;const total=parseNum($('pTotal').value),paid=parseNum($('pPaid').value),debt=Math.max(0,total-paid);const repayments=[...state.repayments],now=new Date(),dStr=now.toISOString().slice(0,10),tStr=now.toTimeString().slice(0,5);if(ex){const diff=paid-Number(ex.paid||0);if(diff>0)repayments.push({date:dStr,time:tStr,amount:diff});}else if(paid>0)repayments.push({date:dStr,time:tStr,amount:paid});const rec={id:editId||('pt_'+Date.now()+'_'+Math.random().toString(36).slice(2,7)),name:$('pName').value.trim(),age:parseNum($('pAge').value),phone:toEn($('pPhone').value.trim()),date:$('pDate').value,total,paid,debt,teethMap:{...state.teethMap},repayments,notes:$('pNotes').value.trim()};await putStore(STORE_P,rec);state.patients=ex?state.patients.map(x=>x.id===rec.id?rec:x):[rec,...state.patients];showToast(I18N[state.lang].savedOk);showView('viewList');renderPatientsList();};
+      const drw=$('drawerBackdrop');
+      $('menuBtn').onclick=()=>drw.classList.add('open');$('closeDrawerBtn').onclick=()=>drw.classList.remove('open');drw.onclick=e=>{if(e.target===drw)drw.classList.remove('open');};
+      $('drawerLangBtn').onclick=async()=>{state.lang=state.lang==='ckb'?'ar':'ckb';await metaSet('lang',state.lang);applyUI();};
+      $('drawerThemeBtn').onclick=async()=>{state.dark=!state.dark;await metaSet('dark',state.dark);applyUI();};
+      $('drawerPinBtn').onclick=()=>{drw.classList.remove('open');openPinModal();};
+      $('drawerArchiveBtn').onclick=()=>{drw.classList.remove('open');showView('viewArchive');renderArchiveFolders();};
+      $('drawerTrashBtn').onclick=async()=>{drw.classList.remove('open');await cleanTrash();showView('viewTrash');renderTrash();};
+      $('btnGoAdd').onclick=()=>openAddForm();
+      $('btnGoList').onclick=()=>{showView('viewList');renderPatientsList();};
+      ['btnBackFromForm','btnBackFromList','btnBackFromArchive','btnBackFromTrash'].forEach(id=>$(id).onclick=()=>showView('viewHome'));
+      $('btnBackToFolders').onclick=renderArchiveFolders;
+      $('searchInput').oninput=()=>{state.currentPage=1;renderPatientsList();};
+      $('archiveSearchInput').oninput=()=>renderArchiveYear(state.selectedArchiveYear);
+      $('btnExportExcel').onclick=()=>exportExcel(curYearRows(),'patients.xlsx');
+      $('btnExportPdf').onclick=()=>exportPdf(curYearRows(),'patients.pdf');
+      $('btnArchiveExcel').onclick=()=>exportExcel(archiveMap()[state.selectedArchiveYear]||[],`archive_${state.selectedArchiveYear}.xlsx`);
+      $('btnArchivePdf').onclick=()=>exportPdf(archiveMap()[state.selectedArchiveYear]||[],`archive_${state.selectedArchiveYear}.pdf`);
+      (async()=>{applyUI();try{db=await openDB();await ensureKey();state.lang=(await metaGet('lang'))||'ckb';state.dark=Boolean(await metaGet('dark'));state.pinHash=await metaGet('pin_hash');state.patients=await loadStore(STORE_P);state.trash=await loadStore(STORE_T);await cleanTrash();applyUI();if(state.pinHash&&!state.unlocked)$('lockScreen').classList.add('open');}catch(err){console.error(err);}})();
+    })();
+  </script>
+</body>
+</html>
