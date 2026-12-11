@@ -51,7 +51,7 @@ body {
 .app-shell {
   max-width: 940px;
   margin: 0 auto;
-  padding: 14px 14px 60px;
+  padding: 14px 14px 48px;
 }
 
 .topbar {
@@ -609,6 +609,14 @@ th {
   color: var(--muted);
   margin-top: 8px;
   line-height: 1.5;
+}
+
+.app-footer {
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.76rem;
+  margin-top: 22px;
+  padding: 8px 0;
 }
 
 .toast {
